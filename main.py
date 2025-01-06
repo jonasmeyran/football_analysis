@@ -2,6 +2,8 @@ from utils import read_video, save_video
 from trackers import Tracker, Corrected_tracker
 from team_assigner import TeamAssigner
 import time
+import numpy as np
+from player_ball_assigner import PlayerBallAssigner
 
 def main():
     video_frames = read_video('input_videos/08fd33_4.mp4')
@@ -39,6 +41,7 @@ def main():
     tracks["players"] = corrected_tracker.reformat()
     print("Execution time correction tracker:", time.time() - start)
 
+    # Color assignment
     start = time.time()
     for frame_number, player_track in enumerate(tracks['players']):
         for player_id, track in player_track.items():
@@ -46,11 +49,31 @@ def main():
             tracks["players"][frame_number][player_id]['team_color'] = team_assigner.team_colors[team]
     print("Execution time color assignment:", time.time() - start)
 
+    # Assign Ball Aquisition
+    start = time.time()
+    player_assigner = PlayerBallAssigner()
+    team_ball_control = []
+    for frame_num, player_track in enumerate(tracks['players']):
+        ball_bbox = tracks['ball'][frame_num][1]['bbox']
+        assign_player = player_assigner.assign_ball_to_player(player_track, ball_bbox)
+        
+        if assign_player != -1:
+            tracks['players'][frame_num][assign_player]['has_ball'] = True
+            team_ball_control.append(tracks['players'][frame_num][assign_player]['team'])
+        else:
+            team_ball_control.append(team_ball_control[-1])
+    
+    team_ball_control = np.array(team_ball_control)
+
+    print("Execution time ball aquisition:", time.time() - start)
+
     # Draw outputs
     ## Draw object tracks
-    output_video_frames = tracker.draw_anotations(video_frames=video_frames, tracks=tracks)
-    save_video(output_video_frames, 'output_videos/output_video.avi')
 
+    start = time.time()
+    output_video_frames = tracker.draw_anotations(video_frames=video_frames, tracks=tracks, team_ball_control=team_ball_control)
+    save_video(output_video_frames, 'output_videos/output_video.avi')
+    print("Execution time draw object tracks:", time.time() - start)
 
 if __name__ == '__main__':
     main()
