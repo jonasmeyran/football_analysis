@@ -4,13 +4,16 @@ from team_assigner import TeamAssigner
 import time
 import numpy as np
 from player_ball_assigner import PlayerBallAssigner
+from pathlib import Path
 
 def main():
+    Path("stubs").mkdir(parents=True, exist_ok=True)
+    Path("output_videos").mkdir(parents=True, exist_ok=True)
     video_frames = read_video('input_videos/08fd33_4.mp4')
 
     # Initialize tracker
     tracker = Tracker('models/best.pt')
-    tracks = tracker.get_object_tracks(video_frames, read_from_stub=True, stub_path='stubs/track_stubs.pkl')
+    tracks = tracker.get_object_tracks(video_frames, read_from_stub=False, stub_path='stubs/track_stubs.pkl')
 
     # Interpolation Ball Positions
     start = time.time()

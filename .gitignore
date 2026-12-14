@@ -2,7 +2,6 @@ fenv/
 
 training/
 runs/
-input_videos/
 output_videos/
 
 stubs/
@@ -16,6 +15,7 @@ Thumbs.db  # Windows
 .vscode/
 
 *.pt
+!models/best.pt
 
 documentation/
 
